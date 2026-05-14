@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NRE Prep Pakistan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0f1e; --surface:#111827; --card:#1a2235; --border:#2a3550;
+    --accent:#00d4aa; --accent2:#ff6b6b; --accent3:#ffd166;
+    --text:#e8eaf0; --muted:#7a8599; --correct:#00c48c; --wrong:#ff4757;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;
+    background:radial-gradient(ellipse at 20% 20%,rgba(0,212,170,.06) 0%,transparent 50%),
+               radial-gradient(ellipse at 80% 80%,rgba(255,107,107,.06) 0%,transparent 50%);
+    pointer-events:none;z-index:0;}
+  #home{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;}
+  .logo{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;
+    background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.4rem;}
+  .tagline{color:var(--muted);font-size:.92rem;margin-bottom:2.5rem;}
+  .categories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.85rem;width:100%;max-width:740px;margin-bottom:2rem;}
+  .cat-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:1.2rem .9rem;cursor:pointer;
+    transition:all .25s;display:flex;flex-direction:column;align-items:center;gap:.45rem;position:relative;overflow:hidden;}
+  .cat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cc,#00d4aa) 0%,transparent 100%);opacity:0;transition:opacity .25s;}
+  .cat-card:hover{border-color:var(--cc,#00d4aa);transform:translateY(-3px);}
+  .cat-card:hover::before{opacity:.08;}
+  .cat-card.selected{border-color:var(--cc,#00d4aa);background:rgba(0,212,170,.06);}
+  .cat-icon{font-size:1.8rem;}
+  .cat-name{font-weight:600;font-size:.86rem;}
+  .cat-sub{font-size:.7rem;color:var(--muted);}
+  .start-btn{background:linear-gradient(135deg,var(--accent),#00b894);color:#000;font-family:'DM Sans',sans-serif;
+    font-weight:700;font-size:1rem;border:none;border-radius:50px;padding:.8rem 2.6rem;cursor:pointer;transition:all .2s;}
+  .start-btn:hover{transform:scale(1.04);box-shadow:0 8px 28px rgba(0,212,170,.35);}
+  .start-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+  #quiz{display:none;position:relative;z-index:1;min-height:100vh;padding:1.4rem;max-width:800px;margin:0 auto;}
+  .quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;}
+  .back-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:.42rem 1rem;
+    border-radius:50px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;transition:all .2s;}
+  .back-btn:hover{color:var(--text);border-color:var(--accent);}
+  .score-badge{background:var(--card);border:1px solid var(--border);border-radius:50px;padding:.38rem 1rem;font-size:.8rem;font-weight:600;}
+  .score-badge span{color:var(--accent);}
+  .progress-bar{height:4px;background:var(--border);border-radius:4px;margin-bottom:1.6rem;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent3));border-radius:4px;transition:width .5s ease;}
+  .q-card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:1.7rem;animation:slideUp .35s ease;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .q-meta{display:flex;gap:.5rem;margin-bottom:.85rem;flex-wrap:wrap;align-items:center;}
+  .badge{font-size:.68rem;font-weight:700;padding:.2rem .65rem;border-radius:50px;letter-spacing:.05em;text-transform:uppercase;}
+  .badge-cat{background:rgba(0,212,170,.15);color:var(--accent);}
+  .badge-hard{background:rgba(255,107,107,.15);color:var(--accent2);}
+  .badge-med{background:rgba(255,209,102,.15);color:var(--accent3);}
+  .q-number{color:var(--muted);font-size:.8rem;margin-left:auto;}
+  .q-text{font-size:.98rem;line-height:1.78;margin-bottom:1.3rem;}
+  .options{display:flex;flex-direction:column;gap:.65rem;}
+  .opt{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:.85rem 1rem;
+    cursor:pointer;display:flex;align-items:flex-start;gap:.7rem;transition:all .2s;
+    text-align:left;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--text);line-height:1.5;width:100%;}
+  .opt:hover:not(:disabled){border-color:var(--accent);background:rgba(0,212,170,.05);}
+  .opt:disabled{cursor:default;}
+  .opt-label{min-width:25px;height:25px;background:var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.76rem;flex-shrink:0;}
+  .opt.correct{border-color:var(--correct);background:rgba(0,196,140,.1);}
+  .opt.correct .opt-label{background:var(--correct);color:#000;}
+  .opt.wrong{border-color:var(--wrong);background:rgba(255,71,87,.1);}
+  .opt.wrong .opt-label{background:var(--wrong);color:#fff;}
+  .hint-btn{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.3);color:var(--accent3);
+    font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;padding:.42rem 1rem;border-radius:50px;cursor:pointer;transition:all .2s;margin-top:.85rem;}
+  .hint-btn:hover{background:rgba(255,209,102,.2);}
+  .hint-btn:disabled{opacity:.5;cursor:default;}
+  .hint-box{background:rgba(255,209,102,.07);border:1px solid rgba(255,209,102,.2);border-radius:11px;
+    padding:.85rem 1rem;margin-top:.65rem;font-size:.86rem;color:var(--accent3);line-height:1.6;display:none;}
+  .hint-box.show{display:block;animation:fadeIn .3s ease;}
+  .explanation{background:rgba(0,212,170,.06);border:1px solid rgba(0,212,170,.2);border-radius:11px;
+    padding:1rem;margin-top:.85rem;font-size:.86rem;line-height:1.75;display:none;}
+  .explanation.show{display:block;animation:fadeIn .3s ease;}
+  .explanation strong{color:var(--accent);}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .next-btn{background:linear-gradient(135deg,var(--accent),#00b894);color:#000;font-family:'DM Sans',sans-serif;
+    font-weight:700;font-size:.92rem;border:none;border-radius:50px;padding:.72rem 2rem;cursor:pointer;transition:all .2s;margin-top:1rem;display:none;}
+  .next-btn:hover{transform:scale(1.03);box-shadow:0 6px 20px rgba(0,212,170,.3);}
+  .next-btn.show{display:inline-block;}
+  #result{display:none;position:relative;z-index:1;min-height:100vh;align-items:center;justify-content:center;padding:2rem;text-align:center;}
+  #result.show{display:flex;}
+  .result-card{background:var(--card);border:1.5px solid var(--border);border-radius:24px;padding:2.5rem 1.8rem;max-width:460px;width:100%;}
+  .result-emoji{font-size:3.2rem;margin-bottom:.7rem;}
+  .result-title{font-family:'Playfair Display',serif;font-size:1.8rem;
+    background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .result-pct{font-size:3.2rem;font-weight:700;margin:.7rem 0;}
+  .result-stats{display:flex;gap:.8rem;justify-content:center;margin-bottom:1.4rem;}
+  .stat{background:var(--surface);border-radius:12px;padding:.65rem 1.3rem;flex:1;}
+  .stat-val{font-size:1.4rem;font-weight:700;}
+  .stat-label{font-size:.7rem;color:var(--muted);}
+  .stat.c .stat-val{color:var(--correct);}
+  .stat.w .stat-val{color:var(--wrong);}
+  .result-msg{color:var(--muted);margin-bottom:1.6rem;line-height:1.6;font-size:.9rem;}
+  .retry-btn{background:linear-gradient(135deg,var(--accent),#00b894);color:#000;font-family:'DM Sans',sans-serif;
+    font-weight:700;font-size:.92rem;border:none;border-radius:50px;padding:.72rem 2rem;cursor:pointer;margin-right:.6rem;transition:all .2s;}
+  .retry-btn:hover{transform:scale(1.03);}
+  .home-btn2{background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;
+    font-size:.92rem;border-radius:50px;padding:.72rem 1.6rem;cursor:pointer;transition:all .2s;}
+  .home-btn2:hover{border-color:var(--accent);}
+</style>
+</head>
+<body>
+
+<div id="home">
+  <div class="logo">NRE Prep 🩺</div>
+  <div class="tagline">Pakistan Medical Licensing Exam — Practice MCQs</div>
+  <div class="categories-grid">
+    <div class="cat-card" style="--cc:#ff6b6b" data-cat="Medicine" onclick="toggleCat(this)">
+      <div class="cat-icon">🫀</div><div class="cat-name">Medicine</div><div class="cat-sub">Internal Med</div>
+    </div>
+    <div class="cat-card" style="--cc:#00d4aa" data-cat="Surgery" onclick="toggleCat(this)">
+      <div class="cat-icon">🔪</div><div class="cat-name">Surgery</div><div class="cat-sub">Gen & Specialized</div>
+    </div>
+    <div class="cat-card" style="--cc:#ff9ff3" data-cat="Gynae" onclick="toggleCat(this)">
+      <div class="cat-icon">🤰</div><div class="cat-name">Gynae & Obs</div><div class="cat-sub">Women's Health</div>
+    </div>
+    <div class="cat-card" style="--cc:#54a0ff" data-cat="Paediatrics" onclick="toggleCat(this)">
+      <div class="cat-icon">👶</div><div class="cat-name">Paediatrics</div><div class="cat-sub">Child Health</div>
+    </div>
+    <div class="cat-card" style="--cc:#ffd166" data-cat="Pharmacology" onclick="toggleCat(this)">
+      <div class="cat-icon">💊</div><div class="cat-name">Pharmacology</div><div class="cat-sub">Drugs & Mechanisms</div>
+    </div>
+    <div class="cat-card" style="--cc:#a29bfe" data-cat="Psychiatry" onclick="toggleCat(this)">
+      <div class="cat-icon">🧠</div><div class="cat-name">Psychiatry</div><div class="cat-sub">Mental Health</div>
+    </div>
+    <div class="cat-card" style="--cc:#fd79a8" data-cat="Pathology" onclick="toggleCat(this)">
+      <div class="cat-icon">🔬</div><div class="cat-name">Pathology</div><div class="cat-sub">Disease Mechanisms</div>
+    </div>
+    <div class="cat-card" style="--cc:#fdcb6e" data-cat="Mixed" onclick="toggleCat(this)">
+      <div class="cat-icon">🎲</div><div class="cat-name">Mixed</div><div class="cat-sub">All Topics</div>
+    </div>
+  </div>
+  <button class="start-btn" id="startBtn" onclick="startQuiz()" disabled>Select a Category to Start</button>
+</div>
+
+<div id="quiz">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Home</button>
+    <div class="score-badge">Score: <span id="scoreDisplay">0</span></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="q-card" id="qCard">
+    <div class="q-meta">
+      <span class="badge badge-cat" id="qCat"></span>
+      <span class="badge" id="qDiff"></span>
+      <span class="q-number" id="qNum"></span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsDiv"></div>
+    <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Show Hint</button>
+    <div class="hint-box" id="hintBox"></div>
+    <div class="explanation" id="explanationDiv"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<div id="result">
+  <div class="result-card">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-title">Quiz Complete!</div>
+    <div class="result-pct" id="resultPct"></div>
+    <div class="result-stats">
+      <div class="stat c"><div class="stat-val" id="cCount"></div><div class="stat-label">Correct</div></div>
+      <div class="stat w"><div class="stat-val" id="wCount"></div><div class="stat-label">Wrong</div></div>
+    </div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="retry-btn" onclick="retryQuiz()">🔄 Retry</button>
+    <button class="home-btn2" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+const QB = {
+  Medicine: [
+    {q:"A 55-year-old man with DM2 and HTN presents with chest pain and diaphoresis. ECG shows ST elevation in leads II, III, aVF. BP 90/60 mmHg, HR 45 bpm. Which artery is occluded?",opts:["Left Anterior Descending","Right Coronary Artery","Left Circumflex","Left Main Coronary"],correct:1,hint:"Think which territory supplies the inferior wall AND the SA node.",exp:"Inferior STEMI (II,III,aVF) = RCA occlusion. RCA also supplies the SA node causing bradycardia, and the AV node. LAD supplies anterior wall (V1-V4). LCx supplies lateral wall.",diff:"hard"},
+    {q:"A 45-year-old woman with HTN, DM, and proteinuria 2g/day. Which antihypertensive is the drug of choice?",opts:["Amlodipine","Metoprolol","Ramipril","Hydrochlorothiazide"],correct:2,hint:"This drug class has renoprotective effects beyond just BP control.",exp:"ACE inhibitors (e.g. Ramipril) are DOC in diabetic nephropathy — they reduce intraglomerular pressure and proteinuria independently of BP effect. ARBs are alternative if ACE-I not tolerated.",diff:"medium"},
+    {q:"A 30-year-old woman presents with palpitations, weight loss, heat intolerance, and exophthalmos. TSH is undetectable, free T4 is markedly elevated. Best initial treatment?",opts:["Radioactive Iodine","Total thyroidectomy","Carbimazole","Propranolol only"],correct:2,hint:"In a young woman, especially of reproductive age, what is the safest first-line medical option?",exp:"Carbimazole (antithyroid drug) is first-line for Graves' disease, especially in young women. Propranolol controls symptoms but doesn't treat the cause. RAI and surgery are definitive but not initial therapy.",diff:"medium"},
+    {q:"A 60-year-old smoker presents with hemoptysis, weight loss, and a Pancoast tumor on CXR. He also has ptosis, miosis, and anhidrosis on the right side. What is the associated syndrome?",opts:["SVC syndrome","Horner's syndrome","Lambert-Eaton syndrome","Cushing's syndrome"],correct:1,hint:"The triad of ptosis, miosis, anhidrosis has a classic name.",exp:"Horner's syndrome (ptosis, miosis, anhidrosis) results from compression of the cervical sympathetic chain by Pancoast tumor (superior sulcus tumor). SVC syndrome causes facial swelling. Lambert-Eaton is a paraneoplastic neuromuscular syndrome.",diff:"hard"},
+    {q:"A patient with AF is on Warfarin with stable INR. He starts Rifampicin for TB. One month later, INR is subtherapeutic. Why?",opts:["Rifampicin displaces Warfarin from protein binding","Rifampicin induces hepatic CYP450 enzymes","Rifampicin inhibits Warfarin absorption","Rifampicin increases renal clearance of Warfarin"],correct:1,hint:"Rifampicin is a potent inducer of liver enzymes.",exp:"Rifampicin is a potent CYP450 inducer, increasing Warfarin metabolism → lower drug levels → subtherapeutic INR. Warfarin dose must be increased. Other inducers: carbamazepine, phenytoin, phenobarbitone.",diff:"medium"},
+    {q:"A 50-year-old diabetic on Metformin is scheduled for contrast-enhanced CT. Creatinine is 1.2 mg/dL. What is the most important step?",opts:["Switch to insulin permanently","Stop Metformin 48 hours before and restart after confirming normal renal function","Give IV fluids during procedure only","No special precautions needed"],correct:1,hint:"Contrast nephropathy + Metformin = risk of a serious metabolic complication.",exp:"Metformin must be stopped 48h before contrast to prevent contrast-induced nephropathy, which could cause Metformin accumulation and potentially fatal lactic acidosis. Restart only after confirming renal function is stable.",diff:"medium"},
+    {q:"A 35-year-old woman on Levothyroxine for hypothyroidism. TSH remains high despite 6 weeks of treatment. She takes her medication with breakfast alongside her iron supplement. What is the most likely cause?",opts:["Hashimoto's disease progression","Iron impairs Levothyroxine absorption","Dose is too low","She needs T3 supplementation"],correct:1,hint:"Think about timing of Levothyroxine and interactions.",exp:"Levothyroxine must be taken on an empty stomach. Iron, calcium, antacids, and PPIs all reduce its absorption. They should be separated by at least 4 hours. This is a common cause of treatment failure.",diff:"medium"},
+    {q:"A 68-year-old male with a history of hypertension presents with sudden severe tearing chest pain radiating to the back. BP is 180/100 in the right arm and 130/80 in the left arm. CXR shows widened mediastinum. Diagnosis?",opts:["STEMI","Pulmonary Embolism","Aortic Dissection","Pericarditis"],correct:2,hint:"Unequal BP in both arms + tearing pain + widened mediastinum = classic triad.",exp:"Aortic dissection classically presents with sudden tearing/ripping chest pain radiating to the back, unequal BP/pulses in arms, and widened mediastinum on CXR. Immediate CT angiography is diagnostic. PE causes pleuritic pain with hypoxia.",diff:"hard"},
+    {q:"A patient presents with confusion, headache, seizures, and hypertension (BP 200/120). Fundoscopy shows papilledema and flame-shaped hemorrhages. Diagnosis?",opts:["Hypertensive urgency","Hypertensive encephalopathy","Subarachnoid hemorrhage","Meningitis"],correct:1,hint:"End-organ damage to the brain + fundoscopic changes + very high BP.",exp:"Hypertensive encephalopathy = severe HTN + CNS dysfunction (headache, confusion, seizures) + papilledema. It's a hypertensive emergency. Treatment: IV labetalol or nitroprusside. Gradually reduce BP (not more than 25% in first hour).",diff:"hard"},
+    {q:"A 40-year-old woman presents with fatigue, cold intolerance, weight gain, constipation, and bradycardia. TSH is 45 mIU/L, T4 is low. Best treatment?",opts:["Carbimazole","Levothyroxine","Propylthiouracil","Radioactive iodine"],correct:1,hint:"High TSH + low T4 = underactive thyroid. Treatment replaces what is missing.",exp:"Primary hypothyroidism = high TSH + low T4. Treatment is Levothyroxine (synthetic T4). Start low and titrate. TSH is the best monitoring marker. Carbimazole/PTU/RAI are used for hyperthyroidism.",diff:"medium"},
+    {q:"A 25-year-old male presents with recurrent episodes of symmetric joint pain, oral ulcers, and genital ulcers. He also has uveitis. Most likely diagnosis?",opts:["SLE","Reactive arthritis","Behçet's disease","Crohn's disease"],correct:2,hint:"The triad of oral ulcers + genital ulcers + uveitis is pathognomonic.",exp:"Behçet's disease: recurrent oral aphthous ulcers + genital ulcers + uveitis is the classic triad. Common in Middle East and Central Asia. SLE typically affects females with butterfly rash. Reactive arthritis follows infection.",diff:"hard"},
+    {q:"A 62-year-old man with longstanding GERD develops difficulty swallowing solids, then liquids, with significant weight loss. Most concerning diagnosis?",opts:["Achalasia","Oesophageal carcinoma","Peptic stricture","Diffuse oesophageal spasm"],correct:1,hint:"Progressive dysphagia + weight loss in an elderly GERD patient is a red flag.",exp:"Progressive dysphagia (solids first then liquids) + weight loss in elderly GERD patient = oesophageal carcinoma until proven otherwise. Barrett's oesophagus is a known risk factor. Achalasia: dysphagia to both from the start.",diff:"medium"},
+  ],
+  Surgery: [
+    {q:"A 60-year-old man, day 3 post sigmoid colectomy. Develops fever 39°C, tachycardia, rigid abdomen, and feculent drain output. CT shows free air and pelvic fluid. Best next step?",opts:["IV antibiotics and watch","NPO and NG tube","Emergency exploratory laparotomy","Percutaneous CT-guided drainage"],correct:2,hint:"Feculent drain + free air + peritonitis = anastomotic leak. What is the surgical principle?",exp:"Anastomotic leak with peritonitis and free air = surgical emergency. Emergency laparotomy for washout, leak control, and likely defunctioning stoma. Conservative management is only for contained leaks without peritonitis.",diff:"hard"},
+    {q:"A 70-year-old presents with sudden onset severe abdominal pain, absent bowel sounds, and a pulsatile abdominal mass. BP 80/50, HR 120. Most likely diagnosis?",opts:["Mesenteric ischemia","Ruptured AAA","Perforated peptic ulcer","Acute pancreatitis"],correct:1,hint:"Pulsatile abdominal mass + shock + sudden severe pain = vascular emergency.",exp:"Ruptured AAA: classic triad = sudden severe abdominal/back pain + pulsatile mass + haemodynamic shock. This is a surgical emergency — immediate OR without delay for CT. Mortality is very high.",diff:"hard"},
+    {q:"A 40-year-old woman presents with RUQ pain, fever, and jaundice. Labs: elevated WCC, bilirubin, ALP. Ultrasound shows dilated CBD with stones. What is this triad called?",opts:["Murphy's triad","Charcot's triad","Reynold's pentad","Mirizzi syndrome"],correct:1,hint:"Pain + fever + jaundice in context of biliary obstruction has a classic eponym.",exp:"Charcot's triad = RUQ pain + fever + jaundice = ascending cholangitis (bacterial infection of biliary tree). Reynold's pentad adds shock + altered consciousness = severe cholangitis. Treatment: ERCP + antibiotics.",diff:"medium"},
+    {q:"A 25-year-old male presents with sudden severe scrotal pain and swelling. The testis is high-riding and horizontal. Cremasteric reflex is absent. Diagnosis?",opts:["Epididymo-orchitis","Testicular torsion","Inguinal hernia","Varicocele"],correct:1,hint:"High-riding testis + absent cremasteric reflex + sudden onset = urological emergency.",exp:"Testicular torsion: sudden severe scrotal pain, high-riding horizontal testis, absent cremasteric reflex. Emergency — testis viable within 6 hours, near 0% salvage at 24 hours. Treatment: immediate surgical exploration and fixation.",diff:"medium"},
+    {q:"A 55-year-old obese woman presents with colicky RUQ pain after fatty meals. Ultrasound shows gallstones in the gallbladder with a thickened wall and positive Murphy's sign on US. No fever, WCC normal. Management?",opts:["ERCP","Cholecystostomy","Elective laparoscopic cholecystectomy","Ursodeoxycholic acid"],correct:2,hint:"Symptomatic gallstones without cholecystitis or CBD involvement — what is definitive treatment?",exp:"Symptomatic cholelithiasis (biliary colic) without acute cholecystitis = elective laparoscopic cholecystectomy. This is the gold standard. ERCP is for CBD stones. Medical dissolution (UDCA) is rarely used.",diff:"medium"},
+    {q:"A 45-year-old presents with a lump in the groin that appears on standing and coughing. It is above and medial to the pubic tubercle. It reduces on lying down. Most likely diagnosis?",opts:["Femoral hernia","Direct inguinal hernia","Indirect inguinal hernia","Saphena varix"],correct:2,hint:"Location relative to pubic tubercle helps distinguish inguinal from femoral hernias.",exp:"Indirect inguinal hernia: above and medial to pubic tubercle. Passes through deep inguinal ring. Most common hernia in males. Direct hernia also above pubic tubercle but bulges through Hesselbach triangle. Femoral hernia: below and lateral to pubic tubercle — more common in females.",diff:"medium"},
+    {q:"A 3-year-old boy is brought with a 6-hour history of severe colicky abdominal pain with episodes of drawing up knees. He has passed 'redcurrant jelly' stool. Abdomen is tender with a sausage-shaped mass in RUQ. Diagnosis?",opts:["Appendicitis","Intussusception","Volvulus","Meckel's diverticulum"],correct:1,hint:"Redcurrant jelly stool + sausage-shaped mass + colicky pain in a toddler.",exp:"Intussusception: telescoping of bowel into itself. Classic age 6-24 months. Redcurrant jelly stool (blood + mucus), colicky pain, sausage-shaped mass. Treatment: air enema reduction (if no peritonitis) or surgery.",diff:"hard"},
+    {q:"A 50-year-old presents 5 days post-appendicectomy with swinging fever, diarrhoea, and tenesmus. CT shows a collection posterior to the rectum. Diagnosis?",opts:["Wound infection","Pelvic abscess","Anastomotic leak","Ileus"],correct:1,hint:"Post-op swinging fever + tenesmus + pelvic collection = ?",exp:"Pelvic abscess: common post-appendicectomy/gynaecological surgery. Presents with swinging fever, diarrhoea, tenesmus. Diagnosed on CT. Treatment: CT or US-guided drainage. Swinging fever = collection until proven otherwise.",diff:"hard"},
+    {q:"A 65-year-old man on warfarin has a head injury after a fall. GCS is 15. CT head shows a biconvex hyperdense lesion. What is the diagnosis?",opts:["Subdural haematoma","Extradural haematoma","Subarachnoid haemorrhage","Intracerebral haemorrhage"],correct:1,hint:"Biconvex = lens-shaped = which layer is this between?",exp:"Extradural haematoma: biconvex (lens-shaped) hyperdense lesion on CT. Due to middle meningeal artery tear. Classic lucid interval. Warfarin worsens outcome. Subdural = crescent-shaped (crosses suture lines). Urgent surgical evacuation needed.",diff:"medium"},
+    {q:"A 30-year-old man presents with a painful perianal swelling, fever and inability to sit. Examination reveals a fluctuant tender mass at 6 o'clock perineum. Management?",opts:["Antibiotics alone","Incision and drainage","Sigmoidoscopy","Sitz baths and wait"],correct:1,hint:"Fluctuant = pus = needs drainage. Antibiotics alone are insufficient.",exp:"Perianal abscess requires incision and drainage — antibiotics alone are insufficient. Delay leads to fistula-in-ano. After drainage, explore for underlying fistula. Antibiotics are adjuncts in immunocompromised or spreading cellulitis.",diff:"medium"},
+    {q:"A 55-year-old man presents with painless haematuria. No dysuria. Cystoscopy shows a papillary lesion on the posterior bladder wall. Risk factor history includes smoking and working in a rubber factory. Diagnosis?",opts:["Renal cell carcinoma","Transitional cell carcinoma of bladder","Benign papilloma","Prostate carcinoma"],correct:1,hint:"Painless haematuria + bladder lesion + occupational exposure to aniline dyes.",exp:"Transitional cell carcinoma (urothelial carcinoma) of the bladder: painless haematuria is the classic presentation. Risk factors: smoking, aniline dyes (rubber, leather industry), cyclophosphamide, schistosomiasis. Diagnosed by cystoscopy + biopsy.",diff:"medium"},
+  ],
+  Gynae: [
+    {q:"A 28-year-old woman G2P1 at 32 weeks presents with sudden painless heavy vaginal bleeding. No contractions. Uterus is soft. What is the most likely diagnosis?",opts:["Abruptio placentae","Placenta praevia","Uterine rupture","Vasa praevia"],correct:1,hint:"Painless bleeding + soft uterus + late pregnancy. What lies over the cervix?",exp:"Placenta praevia: painless bright red PV bleeding in third trimester with a soft non-tender uterus. Placenta covers the internal os. Never do a vaginal examination! Confirm with USS. Abruptio = painful bleeding + tender woody uterus.",diff:"medium"},
+    {q:"A 25-year-old woman presents with severe dysmenorrhoea, dyspareunia, and infertility. Pelvic examination shows a fixed, retroverted uterus with nodules in the pouch of Douglas. CA-125 is mildly elevated. Diagnosis?",opts:["Uterine fibroids","Pelvic inflammatory disease","Endometriosis","Ovarian cyst"],correct:2,hint:"Dysmenorrhoea + dyspareunia + infertility + nodules in POD = classic triad.",exp:"Endometriosis: ectopic endometrial tissue. Classic triad: dysmenorrhoea, dyspareunia, infertility. Fixed retroverted uterus + POD nodules. Confirmed by laparoscopy (gold standard). CA-125 may be elevated. Fibroids cause heavy periods not dyspareunia.",diff:"medium"},
+    {q:"A 30-year-old woman is 38 weeks pregnant. She develops headache, visual disturbances, BP 160/110, and proteinuria 3+. Reflexes are brisk. What is the immediate management?",opts:["Deliver immediately by C-section","IV Magnesium Sulphate + antihypertensives + plan delivery","Oral Nifedipine and monitor","Bed rest and repeat BP in 4 hours"],correct:1,hint:"Severe pre-eclampsia near term needs seizure prophylaxis AND BP control AND delivery planning.",exp:"Severe pre-eclampsia: MgSO4 for seizure prophylaxis (eclampsia prevention), antihypertensives (Labetalol IV or Hydralazine) to prevent stroke, and delivery is definitive treatment (vaginal or C-section). MgSO4 is NOT an antihypertensive.",diff:"hard"},
+    {q:"A 22-year-old woman presents with lower abdominal pain, amenorrhoea for 6 weeks, and vaginal bleeding. Urine hCG positive. Transvaginal ultrasound shows no intrauterine pregnancy. What is the most critical next step?",opts:["Repeat USS in 2 weeks","Check serum β-hCG","Immediate laparoscopy","Prescribe Methotrexate"],correct:1,hint:"Positive pregnancy test + no IUP on USS — first confirm how pregnant she is before deciding treatment.",exp:"Suspected ectopic pregnancy: serum β-hCG level determines management. If β-hCG > 1500-2000 mIU/ml (discriminatory zone) and no IUP → high suspicion of ectopic → laparoscopy. If β-hCG low → repeat in 48h. Methotrexate for stable unruptured ectopic.",diff:"hard"},
+    {q:"A 50-year-old postmenopausal woman presents with painless postmenopausal bleeding. She has no other symptoms. Most important investigation?",opts:["Pap smear","Hysteroscopy + endometrial biopsy","Pelvic ultrasound only","CA-125"],correct:1,hint:"Postmenopausal bleeding = endometrial pathology until proven otherwise. Gold standard investigation?",exp:"Postmenopausal bleeding must be investigated for endometrial carcinoma. Gold standard: hysteroscopy + endometrial biopsy. Pelvic USS to measure endometrial thickness (>4mm warrants biopsy). Pap smear tests cervix, not endometrium.",diff:"medium"},
+    {q:"A 35-year-old woman at 28 weeks gestation develops polyuria, polydipsia, and her glucose tolerance test shows fasting glucose 6.0 mmol/L and 2-hour glucose 9.5 mmol/L. Diagnosis?",opts:["Type 1 DM","Type 2 DM","Gestational Diabetes Mellitus","Impaired fasting glucose"],correct:2,hint:"Hyperglycaemia first detected in pregnancy = ?",exp:"Gestational Diabetes Mellitus (GDM): hyperglycaemia first diagnosed in pregnancy. WHO criteria: fasting ≥5.1, 1h ≥10, 2h ≥8.5 mmol/L. Risks: macrosomia, shoulder dystocia, neonatal hypoglycaemia. Management: diet, metformin, insulin.",diff:"medium"},
+    {q:"A 40-year-old woman presents with menorrhagia and pelvic pressure. Examination reveals an enlarged, irregular, non-tender uterus. Ultrasound shows multiple hypoechoic intramural masses. Diagnosis?",opts:["Adenomyosis","Endometrial carcinoma","Uterine fibroids (leiomyomas)","Ovarian cysts"],correct:2,hint:"Irregular enlarged uterus + multiple masses on USS in a reproductive-age woman.",exp:"Uterine fibroids (leiomyomas): benign smooth muscle tumours. Present with menorrhagia, dysmenorrhoea, pelvic pressure, urinary symptoms. Uterus enlarged and irregular. USS is diagnostic. Adenomyosis: globular enlarged uterus, diffuse not focal.",diff:"medium"},
+    {q:"A 16-year-old girl presents with primary amenorrhoea, well-developed breasts, absent pubic and axillary hair, and a blind-ending vagina. Karyotype is 46,XY. Diagnosis?",opts:["Turner's syndrome","Congenital adrenal hyperplasia","Androgen insensitivity syndrome","Müllerian aplasia"],correct:2,hint:"46,XY + female phenotype + absent body hair + blind vagina = ?",exp:"Androgen Insensitivity Syndrome (AIS): 46,XY with mutation in androgen receptor. Testes present (intra-abdominal) producing testosterone but no response. Phenotypically female with well-developed breasts (oestrogen from testosterone conversion), absent pubic/axillary hair, blind vagina. Gonads must be removed post-puberty (malignancy risk).",diff:"hard"},
+    {q:"A 32-year-old woman at 34 weeks has severe epigastric pain, nausea, and elevated LFTs. Platelets 85,000, LDH elevated, haemolysis on blood film. BP 155/105. Diagnosis?",opts:["Acute fatty liver of pregnancy","Cholecystitis","HELLP syndrome","Viral hepatitis"],correct:2,hint:"Haemolysis + Elevated Liver enzymes + Low Platelets in a hypertensive pregnant woman.",exp:"HELLP syndrome: variant of severe pre-eclampsia. H=Haemolysis, EL=Elevated Liver enzymes, LP=Low Platelets. Presents with epigastric pain, nausea, hypertension. Life-threatening — requires urgent delivery. Risk of DIC, liver rupture.",diff:"hard"},
+    {q:"A multiparous 38-year-old woman presents with stress urinary incontinence — leaking urine on coughing, sneezing, and exercise. Most appropriate initial management?",opts:["Oxybutynin","Colposuspension surgery","Pelvic floor muscle exercises (Kegel exercises)","Catheterisation"],correct:2,hint:"Conservative management is always first-line before surgery or medications.",exp:"Stress urinary incontinence (SUI): leakage with increased intra-abdominal pressure. First-line = pelvic floor exercises (Kegel) for at least 3 months. If fails → surgery (tension-free vaginal tape). Oxybutynin is for urge incontinence (overactive bladder).",diff:"medium"},
+  ],
+  Paediatrics: [
+    {q:"A 2-year-old boy is brought with high fever, stiff neck, non-blanching petechial rash, and photophobia. He is irritable and lethargic. Most urgent action?",opts:["Lumbar puncture first","IV Ceftriaxone immediately","CT head first","Blood cultures only"],correct:1,hint:"Non-blanching rash + meningism = meningococcal septicaemia. Treat before investigation.",exp:"Meningococcal meningitis/septicaemia: non-blanching petechial/purpuric rash is a medical emergency. Give IV Ceftriaxone immediately — do NOT delay for LP or CT. Blood cultures if possible but don't delay treatment. Steroids (Dexamethasone) are adjunctive.",diff:"hard"},
+    {q:"A 6-week-old male infant presents with projectile vomiting after every feed for 2 weeks. He appears hungry after vomiting. Abdomen shows visible gastric peristalsis. Electrolytes: Na 135, K 3.0, Cl 85, HCO3 32. Diagnosis?",opts:["Gastroenteritis","Pyloric stenosis","Intussusception","GORD"],correct:1,hint:"Projectile vomiting + hungry after vomiting + metabolic alkalosis in a 4-8 week old boy.",exp:"Pyloric stenosis: hypertrophic pyloric muscle causes gastric outlet obstruction. 4-8 week old males (4:1 male:female). Projectile non-bilious vomiting + hungry infant + visible peristalsis + hypochloraemic hypokalaemic metabolic alkalosis. Treatment: Ramstedt's pyloromyotomy after correction of electrolytes.",diff:"hard"},
+    {q:"A 5-year-old child presents with sudden onset of high fever, drooling, muffled 'hot potato' voice, and appears toxic. He refuses to lie down and prefers sitting forward. X-ray shows thumb sign. Diagnosis?",opts:["Croup","Bacterial tracheitis","Epiglottitis","Peritonsillar abscess"],correct:2,hint:"Thumb sign on X-ray + toxic child + drooling + prefers tripod position.",exp:"Epiglottitis (now rare due to HiB vaccination): sudden onset, toxic-looking child, drooling (can't swallow), muffled voice, tripod position. X-ray: thumb sign (swollen epiglottis). Do NOT examine throat — risk of complete obstruction. Secure airway in OR.",diff:"hard"},
+    {q:"A 4-year-old child presents with a 2-day history of bloody diarrhoea. He develops pallor, reduced urine output, and oedema. Creatinine is elevated, Hb 7g/dL, and blood film shows fragmented red cells. Diagnosis?",opts:["Nephrotic syndrome","ITP","Haemolytic Uraemic Syndrome","Henoch-Schönlein Purpura"],correct:2,hint:"Post-diarrhoeal illness + haemolysis + renal failure in a child = classic triad.",exp:"Haemolytic Uraemic Syndrome (HUS): most common cause of acute renal failure in children. Triad: microangiopathic haemolytic anaemia + thrombocytopenia + acute renal failure. Often follows EHEC (E. coli O157:H7) gastroenteritis. Supportive treatment.",diff:"hard"},
+    {q:"A 9-month-old baby has not been sitting unsupported, has poor head control, and cannot transfer objects. He had seizures at birth. Tone is increased in all four limbs. Most likely diagnosis?",opts:["Down syndrome","Cerebral palsy","Muscular dystrophy","Autism spectrum disorder"],correct:1,hint:"Perinatal insult + spastic quadriplegia + developmental delay = ?",exp:"Cerebral palsy: non-progressive motor disorder due to brain injury before, during, or after birth. Features: abnormal tone, developmental motor delay, persistence of primitive reflexes. Spastic quadriplegia = most severe form. Diagnosis is clinical.",diff:"medium"},
+    {q:"A 3-year-old presents with periorbital oedema, frothy urine, and generalised oedema. Urinalysis: protein 4+, no blood. Albumin 18g/L. Cholesterol elevated. Most likely diagnosis?",opts:["Nephritic syndrome","Nephrotic syndrome","UTI","Acute glomerulonephritis"],correct:1,hint:"Massive proteinuria + oedema + hypoalbuminaemia + hyperlipidaemia = ?",exp:"Nephrotic syndrome: massive proteinuria (>3.5g/day) + hypoalbuminaemia + oedema + hyperlipidaemia/lipiduria. Most common cause in children = Minimal Change Disease (responds to steroids). No haematuria. Nephritic = haematuria + hypertension + oliguria.",diff:"medium"},
+    {q:"A 6-year-old boy has recurrent respiratory infections, chronic productive cough since infancy, steatorrhoea, and failure to thrive. Sweat test shows Cl 85 mmol/L. Diagnosis?",opts:["Asthma","Primary ciliary dyskinesia","Cystic fibrosis","Immunodeficiency"],correct:2,hint:"Sweat chloride >60 mmol/L + respiratory and GI features in a child.",exp:"Cystic Fibrosis: autosomal recessive CFTR mutation. Sweat chloride >60 mmol/L is diagnostic. Features: recurrent chest infections (Pseudomonas), bronchiectasis, pancreatic insufficiency (steatorrhoea, fat-soluble vitamin deficiency), failure to thrive, male infertility.",diff:"medium"},
+    {q:"A 2-year-old child presents with fever, barking cough worse at night, and inspiratory stridor. He is not drooling and appears comfortable at rest. SpO2 96%. X-ray shows steeple sign. Management?",opts:["Immediate intubation","Nebulised Adrenaline + Oral Dexamethasone","IV antibiotics","Bronchodilators"],correct:1,hint:"Steeple sign + barking cough + viral illness = croup. What reduces subglottic oedema?",exp:"Croup (Laryngotracheobronchitis): viral, 6 months-3 years, barking cough, inspiratory stridor, steeple sign on AP X-ray. Treatment: oral dexamethasone (single dose) reduces inflammation; nebulised adrenaline for severe cases. Supportive care. Not epiglottitis.",diff:"medium"},
+    {q:"A 10-year-old boy presents with cola-coloured urine, oedema, hypertension, and oliguria 2 weeks after a sore throat. Urine: RBC casts, protein 2+. ASO titre elevated. Diagnosis?",opts:["Nephrotic syndrome","IgA nephropathy","Post-streptococcal glomerulonephritis","HSP nephritis"],correct:2,hint:"2 weeks post sore throat + haematuria + hypertension + RBC casts.",exp:"Post-streptococcal GN: 1-3 weeks after Group A Strep throat (or 3-6 weeks after skin infection). Haematuria (cola urine), RBC casts, hypertension, oedema, oliguria. Low complement C3. ASO titre elevated. Usually self-limiting. Nephrotic = no haematuria.",diff:"hard"},
+    {q:"A 12-year-old obese girl presents with acanthosis nigricans, irregular periods, and hirsutism. Labs: elevated LH:FSH ratio, elevated androgens, normal prolactin. Most likely diagnosis?",opts:["Congenital adrenal hyperplasia","Cushing's syndrome","PCOS","Hypothyroidism"],correct:2,hint:"Obesity + acanthosis nigricans (insulin resistance) + androgen excess + irregular cycles in adolescence.",exp:"PCOS (Polycystic Ovary Syndrome): most common cause of androgen excess in females. Features: oligomenorrhoea, hirsutism, acne, obesity, insulin resistance (acanthosis nigricans). LH:FSH ratio >2:1. Ultrasound: polycystic ovaries. Management: weight loss, OCP, Metformin.",diff:"medium"},
+  ],
+  Pharmacology: [
+    {q:"A patient taking Warfarin for DVT starts Fluconazole for a fungal infection. His INR shoots up from 2.5 to 5.8 within a week. Why?",opts:["Fluconazole displaces Warfarin from albumin","Fluconazole inhibits CYP2C9, reducing Warfarin metabolism","Fluconazole increases Vitamin K absorption","Fluconazole enhances renal Warfarin clearance"],correct:1,hint:"Azole antifungals are well-known inhibitors of which enzyme system?",exp:"Fluconazole inhibits CYP2C9 (and CYP3A4), which is the main enzyme metabolising S-Warfarin. Reduced metabolism → increased Warfarin levels → supratherapeutic INR → bleeding risk. Always reduce Warfarin dose when adding azoles. Monitor INR closely.",diff:"hard"},
+    {q:"A 55-year-old man on Gentamicin for 10 days develops tinnitus and hearing loss. He also notices frothy urine. Which monitoring should have been done?",opts:["ECG monitoring","Renal function and audiometry","LFTs and CBC","Thyroid function"],correct:1,hint:"Aminoglycosides have two major toxicities affecting two organ systems.",exp:"Aminoglycoside toxicity: (1) Nephrotoxicity — proximal tubular damage, causing proteinuria and rising creatinine; (2) Ototoxicity — cochlear (hearing loss) and vestibular damage (tinnitus, balance issues). Monitor: renal function, drug levels (trough levels), audiometry in prolonged use.",diff:"medium"},
+    {q:"A 30-year-old woman with epilepsy on Sodium Valproate wants to conceive. What is the most important concern?",opts:["Valproate causes infertility","Valproate is a teratogen causing neural tube defects","Valproate causes neonatal seizures","Valproate is safe in pregnancy"],correct:1,hint:"Valproate is associated with a specific structural birth defect involving the spine.",exp:"Sodium Valproate is a major teratogen — associated with neural tube defects (spina bifida, anencephaly), cardiac malformations, and cognitive impairment in offspring. Should be avoided in women of childbearing age. Switch to Lamotrigine or Levetiracetam if possible. Folic acid supplementation is mandatory.",diff:"medium"},
+    {q:"A patient with Type 2 DM, CKD stage 3b (eGFR 32), and heart failure is on multiple medications. Which antidiabetic should be AVOIDED?",opts:["Insulin","Sitagliptin","Metformin","Empagliflozin"],correct:2,hint:"Which drug accumulates in renal failure and causes a dangerous metabolic complication?",exp:"Metformin is contraindicated in CKD with eGFR <30 (and should be used with caution eGFR 30-45) due to risk of lactic acidosis from drug accumulation. Empagliflozin has cardiovascular and renal benefits but avoid if eGFR <20. Insulin and DPP-4 inhibitors (with dose adjustment) are safer.",diff:"hard"},
+    {q:"A 45-year-old woman taking Amiodarone for AF develops hypothyroidism 6 months later. Which mechanism explains this?",opts:["Amiodarone blocks T4 to T3 conversion AND contains large amounts of iodine causing Wolf-Chaikoff effect","Amiodarone damages the thyroid gland directly","Amiodarone stimulates TSH production","Amiodarone inhibits iodine absorption"],correct:0,hint:"Amiodarone is 37% iodine by weight and affects thyroid hormone metabolism.",exp:"Amiodarone causes thyroid dysfunction through: (1) Wolff-Chaikoff effect — excess iodine suppresses thyroid hormone synthesis; (2) inhibits conversion of T4 to active T3 (inhibits deiodinase). Can cause both hypo and hyperthyroidism. TSH monitoring is mandatory throughout therapy.",diff:"hard"},
+    {q:"A 25-year-old woman on OCP starts Rifampicin for TB prophylaxis. She needs to be counselled about which risk?",opts:["DVT risk increases","OCP becomes less effective — risk of unintended pregnancy","Rifampicin causes OCP toxicity","Hepatotoxicity of OCP increases"],correct:1,hint:"Rifampicin's effect on liver enzymes affects OCP metabolism.",exp:"Rifampicin is a potent CYP450 inducer — increases metabolism of oestrogen and progesterone in the OCP, reducing plasma levels → contraceptive failure. Additional/alternative contraception (e.g. barrier method) must be used during and for 4 weeks after Rifampicin.",diff:"medium"},
+    {q:"A patient on long-term Methotrexate for rheumatoid arthritis develops macrocytic anaemia, oral ulcers, and elevated LFTs. What should be co-prescribed to reduce toxicity?",opts:["Vitamin B12","Folic acid","Iron supplementation","Pyridoxine"],correct:1,hint:"Methotrexate's mechanism of action involves folate metabolism.",exp:"Methotrexate is a dihydrofolate reductase inhibitor — blocks folate synthesis. Side effects: mucositis, macrocytic anaemia, hepatotoxicity, pneumonitis. Folic acid supplementation reduces mucosal and haematological toxicity without reducing efficacy. NOT folinic acid (used for rescue in high-dose MTX).",diff:"medium"},
+    {q:"A 60-year-old man with hypertension is started on Lisinopril. After 4 weeks he develops a dry persistent cough. What is the mechanism?",opts:["Lisinopril causes bronchoconstriction","Bradykinin accumulation due to ACE inhibition","Angiotensin II excess causing airway irritation","Renin accumulation in the lungs"],correct:1,hint:"ACE inhibits which peptide besides angiotensin conversion?",exp:"ACE inhibitors block the conversion of Angiotensin I to II, BUT also block the breakdown of Bradykinin. Bradykinin accumulates in the lungs causing local irritation → dry persistent cough (in up to 15-20% patients, more common in Asians). Switch to ARB (e.g. Losartan) which does not affect bradykinin.",diff:"medium"},
+    {q:"A patient with gout is started on Allopurinol. Two weeks later he develops a severe skin rash with blistering and mucosal involvement. Diagnosis?",opts:["Allopurinol allergy — mild urticaria","Stevens-Johnson Syndrome / TEN","Gout flare with skin manifestation","Contact dermatitis"],correct:1,hint:"Severe blistering rash + mucosal involvement after starting a new drug = dangerous drug reaction.",exp:"Stevens-Johnson Syndrome (SJS) / Toxic Epidermal Necrolysis (TEN): life-threatening drug reaction. Allopurinol is a top cause (especially in those with HLA-B*58:01, common in Asians). Features: targetoid lesions, skin detachment, mucosal involvement. Stop drug immediately, ICU care, supportive treatment.",diff:"hard"},
+    {q:"A 70-year-old man on Digoxin develops nausea, yellow-green visual halos, and bradycardia. ECG shows AV block. Serum Digoxin level is elevated. What worsens Digoxin toxicity?",opts:["Hypernatraemia","Hypokalaemia","Hypercalcaemia (also correct but less common)","Both B and C"],correct:3,hint:"Digoxin competes with which electrolyte at the Na/K ATPase? And which electrolyte sensitises the heart to Digoxin?",exp:"Digoxin toxicity is worsened by: (1) Hypokalaemia — K+ competes with Digoxin at Na/K ATPase; low K increases Digoxin binding; (2) Hypercalcaemia — increases cardiac sensitivity to Digoxin. Also: hypomagnesaemia, renal failure, hypothyroidism. Treatment: stop Digoxin, correct electrolytes, Digoxin-specific antibody fragments (Digibind) for severe cases.",diff:"hard"},
+  ],
+  Psychiatry: [
+    {q:"A 28-year-old woman presents with a 3-week history of elevated mood, decreased need for sleep, grandiosity, rapid speech, and spending large amounts of money. She has no previous psychiatric history. Most likely diagnosis?",opts:["Major depressive disorder","Schizophrenia","Bipolar disorder — manic episode","Cyclothymia"],correct:2,hint:"Elevated mood + decreased sleep + grandiosity + impulsive behaviour lasting weeks = ?",exp:"Bipolar I disorder — manic episode: elevated or irritable mood ≥1 week (or hospitalised) + ≥3 of: grandiosity, decreased sleep, pressured speech, flight of ideas, distractibility, increased goal-directed activity, risky behaviour. Psychotic features may be present. Treatment: mood stabilisers (Lithium, Valproate), antipsychotics.",diff:"medium"},
+    {q:"A 35-year-old man with schizophrenia is started on Clozapine after failing two antipsychotics. What is the most dangerous side effect requiring mandatory monitoring?",opts:["Tardive dyskinesia","Agranulocytosis","Neuroleptic malignant syndrome","QT prolongation"],correct:1,hint:"Clozapine requires mandatory weekly then monthly blood counts. Why?",exp:"Clozapine causes agranulocytosis in ~1-2% of patients — potentially fatal. Mandatory regular FBC monitoring (weekly for 18 weeks, then monthly). If neutrophils drop, stop Clozapine immediately. Other side effects: metabolic syndrome, myocarditis, excessive salivation, seizures. Most effective antipsychotic for treatment-resistant schizophrenia.",diff:"hard"},
+    {q:"A 45-year-old man presents with persistent low mood, anhedonia, poor sleep (early morning awakening), loss of appetite, and suicidal ideation for 3 months. He was previously well. Diagnosis and first-line treatment?",opts:["Dysthymia — Cognitive Behavioural Therapy","Major Depressive Disorder — SSRI + CBT","Adjustment disorder — counselling only","Bipolar depression — Lithium"],correct:1,hint:"Duration >2 weeks + core symptoms + functional impairment = major depression. First-line pharmacotherapy?",exp:"Major Depressive Disorder (MDD): ≥5 symptoms for ≥2 weeks including depressed mood or anhedonia + others (sleep changes, appetite, concentration, fatigue, guilt, suicidal ideation). First-line: SSRIs (e.g. Sertraline, Fluoxetine) + CBT. Severe/suicidal: hospitalisation.",diff:"medium"},
+    {q:"A 22-year-old man presents with 6 months of hearing voices commenting on his actions, believing his thoughts are being broadcast on TV, and social withdrawal. He has no mood symptoms. Most likely diagnosis?",opts:["Bipolar disorder with psychosis","Brief psychotic disorder","Schizophrenia","Drug-induced psychosis"],correct:2,hint:"Duration >6 months + two or more positive symptoms + no mood episode = ?",exp:"Schizophrenia: ≥2 symptoms (hallucinations, delusions, disorganised speech, negative symptoms) for ≥1 month, total duration ≥6 months, with functional decline. Thought broadcasting = passivity phenomenon (first-rank symptom). Treatment: antipsychotics (Risperidone, Olanzapine) + psychosocial.",diff:"medium"},
+    {q:"A patient on Haloperidol for 2 months develops sustained muscle contractions causing abnormal postures and grimacing. What is this called and how is it treated?",opts:["Akathisia — Propranolol","Tardive dyskinesia — stop drug","Acute dystonia — Procyclidine (anticholinergic)","Neuroleptic malignant syndrome — Dantrolene"],correct:2,hint:"Acute onset painful muscle spasms after starting antipsychotic = extrapyramidal side effect treated with anticholinergics.",exp:"Acute dystonia: sustained involuntary muscle contractions causing abnormal postures (oculogyric crisis, torticollis, opisthotonos). Occurs days to weeks after starting typical antipsychotics (D2 blockers). Treatment: IM/IV Procyclidine or Benztropine (anticholinergics). Akathisia = restlessness → Propranolol. Tardive dyskinesia = late onset → reduce/stop drug.",diff:"hard"},
+    {q:"A 30-year-old woman presents repeatedly to ED convinced she has cancer, despite multiple negative investigations. She spends hours daily examining herself and seeks constant reassurance. GP says all tests are negative. Diagnosis?",opts:["Malingering","Illness anxiety disorder (hypochondriasis)","Somatic symptom disorder","Conversion disorder"],correct:1,hint:"Fear of having serious illness + reassurance-seeking + normal investigations = ?",exp:"Illness Anxiety Disorder (formerly Hypochondriasis): preoccupation with having a serious illness despite no/minimal physical symptoms and negative investigations. Reassurance gives temporary relief only. Treatment: CBT, SSRIs. Somatic symptom disorder: actual physical symptoms + excessive health anxiety.",diff:"medium"},
+    {q:"A 19-year-old male college student is brought by his mother. He has been isolating himself, stopped attending university, and has developed odd beliefs about being 'chosen' and seems to be responding to stimuli she cannot see. Duration 3 months. He uses cannabis daily. What is the priority investigation?",opts:["MRI brain","Urine toxicology screen","Thyroid function tests","EEG"],correct:1,hint:"New onset psychosis in a young person + substance use = rule out what first?",exp:"In first-episode psychosis, substance-induced psychosis must be excluded first. Cannabis is strongly linked to psychosis, especially high-potency strains. Urine toxicology is essential. Also check: FBC, TFTs, LFTs, glucose, B12, syphilis, HIV (medical causes of psychosis). Then MRI if atypical features.",diff:"medium"},
+    {q:"A 40-year-old woman develops sudden onset of high fever (40°C), muscle rigidity, autonomic instability, and confusion 48 hours after her antipsychotic was doubled. CK is markedly elevated. Diagnosis?",opts:["Serotonin syndrome","Malignant hyperthermia","Neuroleptic Malignant Syndrome","Acute dystonia"],correct:2,hint:"Antipsychotic dose change + hyperthermia + LEAD-PIPE rigidity + autonomic instability + elevated CK = ?",exp:"Neuroleptic Malignant Syndrome (NMS): life-threatening reaction to antipsychotics (D2 blockade). HALT = Hyperthermia + Autonomic instability + Lead-pipe rigidity + Tremor + elevated CK + leukocytosis. Stop antipsychotic immediately. Treatment: Dantrolene, Bromocriptine, ICU support. Serotonin syndrome = clonus + hyperreflexia + diarrhoea.",diff:"hard"},
+  ],
+  Pathology: [
+    {q:"A 55-year-old smoker presents with haemoptysis. Biopsy of a lung mass shows malignant cells with intercellular bridges and keratin pearls. Most likely diagnosis?",opts:["Small cell carcinoma","Adenocarcinoma","Squamous cell carcinoma","Large cell carcinoma"],correct:2,hint:"Keratin pearls + intercellular bridges = squamous differentiation.",exp:"Squamous cell carcinoma of the lung: associated with smoking, central location, keratin pearls and intercellular bridges on histology. Can cause hypercalcaemia (PTHrP). Small cell: oat cells, no keratin. Adenocarcinoma: glands/mucin, peripheral, non-smokers. Large cell: no differentiation.",diff:"medium"},
+    {q:"A 30-year-old woman with SLE has persistently elevated aPTT that doesn't correct on mixing study. She has a history of two miscarriages and DVT. What is the most likely underlying cause?",opts:["Haemophilia A","Vitamin K deficiency","Antiphospholipid syndrome","Factor V Leiden"],correct:2,hint:"Elevated aPTT not correcting on mixing + thrombosis + recurrent miscarriage in a young woman = ?",exp:"Antiphospholipid Syndrome (APS): antiphospholipid antibodies (lupus anticoagulant, anticardiolipin) cause paradoxical thrombosis despite elevated aPTT (clotting in vivo). Features: arterial/venous thrombosis + recurrent pregnancy loss. Associated with SLE. Treatment: long-term anticoagulation (Warfarin).",diff:"hard"},
+    {q:"A 45-year-old alcoholic man presents with epigastric pain radiating to the back, nausea, and elevated serum lipase. He is found to have fat necrosis at laparotomy. What type of necrosis is this?",opts:["Coagulative necrosis","Liquefactive necrosis","Caseous necrosis","Fat necrosis"],correct:3,hint:"Lipase from the pancreas digests adipose tissue — what type of cell death results?",exp:"Fat necrosis (enzymatic): pancreatic enzymes (lipases) leak and digest peripancreatic adipose tissue. Grossly: chalky white deposits (calcium soap formation — saponification). Histologically: shadowy outlines of fat cells with calcium deposits. Different from traumatic fat necrosis (breast).",diff:"medium"},
+    {q:"A 25-year-old woman presents with painless cervical lymphadenopathy. Biopsy shows Reed-Sternberg cells (owl-eye appearance) in a background of lymphocytes and plasma cells. Diagnosis?",opts:["Non-Hodgkin's lymphoma","Hodgkin's lymphoma","Metastatic carcinoma","Reactive lymphadenopathy"],correct:1,hint:"Reed-Sternberg cells with owl-eye nucleoli are pathognomonic of which lymphoma?",exp:"Hodgkin's lymphoma: pathognomonic Reed-Sternberg cells (large binucleate cells with prominent owl-eye nucleoli). Types: Nodular sclerosis most common (especially young women). Bimodal age distribution. EBV associated. Treatment: ABVD chemotherapy ± radiotherapy. Better prognosis than NHL.",diff:"medium"},
+    {q:"A 60-year-old man with longstanding ulcerative colitis has a surveillance colonoscopy showing low-grade dysplasia. Biopsy shows increased nuclear:cytoplasmic ratio, nuclear hyperchromasia, and loss of polarity in colonic epithelium. What does this represent?",opts:["Reactive changes only","Carcinoma in situ","Dysplasia — pre-malignant change","Normal surveillance finding"],correct:2,hint:"Nuclear changes (hyperchromatism, pleomorphism) in an at-risk patient = pre-cancerous.",exp:"Dysplasia in UC: pre-malignant change seen in longstanding colitis. Features: increased N:C ratio, nuclear hyperchromasia, loss of polarity, abnormal mitoses — but confined within basement membrane. Low-grade → surveillance; High-grade → colectomy. Risk of colorectal cancer increases with duration and extent of colitis.",diff:"hard"},
+    {q:"A 20-year-old man presents with testicular swelling. AFP and β-hCG are markedly elevated. Biopsy shows large cells with clear cytoplasm in sheets with fibrous septae containing lymphocytes. Diagnosis?",opts:["Seminoma","Teratoma","Choriocarcinoma","Mixed germ cell tumour"],correct:0,hint:"Large clear cells + fibrous septae + lymphocytic infiltrate in testis + elevated tumour markers.",exp:"Seminoma: most common testicular germ cell tumour. Large cells with clear cytoplasm, central nuclei, fibrous septae with lymphocytic infiltrate (classic histology). Highly radiosensitive. Note: AFP is NOT elevated in pure seminoma (if elevated → non-seminomatous component). β-hCG mildly elevated in 15%. Good prognosis.",diff:"hard"},
+    {q:"A 50-year-old woman presents with bilateral breast enlargement in a male patient — wait — a 50-year-old man presents with gynaecomastia and a testicular mass. Serum β-hCG is very high. Histology shows cytotrophoblasts and syncytiotrophoblasts with haemorrhage and necrosis. Diagnosis?",opts:["Seminoma","Leydig cell tumour","Choriocarcinoma","Embryonal carcinoma"],correct:2,hint:"β-hCG producing tumour + haemorrhagic histology with two cell types.",exp:"Choriocarcinoma: highly malignant germ cell tumour. Histology: cytotrophoblasts + syncytiotrophoblasts + haemorrhage/necrosis. Markedly elevated β-hCG (syncytiotrophoblasts produce it) causing gynaecomastia. Early haematogenous spread to lungs. Very poor prognosis. Chemotherapy (BEP).",diff:"hard"},
+    {q:"A 65-year-old man presents with bone pain, anaemia, and renal failure. Serum protein electrophoresis shows a monoclonal (M) band. Urine shows Bence Jones proteins. X-ray shows multiple punched-out lytic lesions in the skull. Diagnosis?",opts:["Waldenstrom's macroglobulinaemia","Multiple myeloma","Lymphoma with bone involvement","Metastatic carcinoma"],correct:1,hint:"CRAB criteria + M protein + Bence Jones proteins = plasma cell dyscrasia.",exp:"Multiple Myeloma: malignant proliferation of plasma cells. CRAB = HyperCalcaemia, Renal failure, Anaemia, Bone lesions (lytic, 'punched out'). M protein (monoclonal paraprotein) on SPEP. Bence Jones proteins (light chains) in urine. Diagnosis: bone marrow >10% plasma cells. Treatment: Bortezomib-based regimens, stem cell transplant.",diff:"medium"},
+  ],
+};
+
+const TOTAL = 10;
+let selectedCats = [], savedCats = [], usedQs = {}, qNum = 0, score = 0, numC = 0, numW = 0, answered = false, hintUsed = false;
+
+function toggleCat(el) {
+  el.classList.toggle('selected');
+  selectedCats = [...document.querySelectorAll('.cat-card.selected')].map(c => c.dataset.cat);
+  const btn = document.getElementById('startBtn');
+  if (selectedCats.length) {
+    btn.disabled = false;
+    btn.textContent = selectedCats.includes('Mixed') ? 'Start Mixed Quiz 🎲' : `Start — ${selectedCats.join(', ')}`;
+  } else {
+    btn.disabled = true;
+    btn.textContent = 'Select a Category to Start';
+  }
+}
+
+function startQuiz() {
+  savedCats = [...selectedCats];
+  usedQs = {};
+  qNum = 0; score = 0; numC = 0; numW = 0;
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('result').className = '';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('scoreDisplay').textContent = '0';
+  loadQuestion();
+}
+
+function retryQuiz() {
+  usedQs = {};
+  qNum = 0; score = 0; numC = 0; numW = 0;
+  document.getElementById('result').className = '';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('scoreDisplay').textContent = '0';
+  loadQuestion();
+}
+
+function goHome() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').className = '';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('home').style.display = 'flex';
+}
+
+const ALL_CATS = ['Medicine','Surgery','Gynae','Paediatrics','Pharmacology','Psychiatry','Pathology'];
+
+function pickQuestion() {
+  const pool = savedCats.includes('Mixed') ? ALL_CATS : savedCats;
+  let attempts = 0;
+  while (attempts < 50) {
+    const cat = pool[Math.floor(Math.random() * pool.length)];
+    const qs = QB[cat];
+    if (!qs) { attempts++; continue; }
+    if (!usedQs[cat]) usedQs[cat] = [];
+    const available = qs.filter((_, i) => !usedQs[cat].includes(i));
+    if (available.length === 0) { attempts++; continue; }
+    const idx = qs.indexOf(available[Math.floor(Math.random() * available.length)]);
+    usedQs[cat].push(idx);
+    return { ...qs[idx], category: cat };
+  }
+  // fallback: reset used and pick fresh
+  usedQs = {};
+  const cat = pool[0];
+  return { ...QB[cat][0], category: cat };
+}
+
+function loadQuestion() {
+  answered = false; hintUsed = false;
+  document.getElementById('nextBtn').className = 'next-btn';
+  document.getElementById('hintBox').className = 'hint-box';
+  document.getElementById('explanationDiv').className = 'explanation';
+  document.getElementById('hintBtn').style.display = 'inline-block';
+  document.getElementById('hintBtn').disabled = false;
+  document.getElementById('hintBtn').textContent = '💡 Show Hint';
+  document.getElementById('progressFill').style.width = ((qNum / TOTAL) * 100) + '%';
+
+  const q = pickQuestion();
+  renderQ(q);
+}
+
+function renderQ(q) {
+  document.getElementById('qCat').textContent = q.category;
+  const diffEl = document.getElementById('qDiff');
+  diffEl.textContent = (q.diff || 'medium').toUpperCase();
+  diffEl.className = 'badge ' + (q.diff === 'hard' ? 'badge-hard' : 'badge-med');
+  document.getElementById('qNum').textContent = `Q${qNum + 1} / ${TOTAL}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('hintBox').textContent = '💡 ' + q.hint;
+
+  const labels = ['A','B','C','D'];
+  const div = document.getElementById('optionsDiv');
+  div.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => pick(i, q.correct, q.exp, div);
+    div.appendChild(btn);
+  });
+}
+
+function pick(chosen, correctIdx, explanation, div) {
+  if (answered) return;
+  answered = true;
+  const opts = div.querySelectorAll('.opt');
+  opts.forEach(o => o.disabled = true);
+  opts[correctIdx].classList.add('correct');
+  if (chosen === correctIdx) {
+    numC++; score += 10;
+    document.getElementById('scoreDisplay').textContent = score;
+  } else {
+    opts[chosen].classList.add('wrong');
+    numW++;
+  }
+  const exp = document.getElementById('explanationDiv');
+  exp.innerHTML = '<strong>📖 Explanation:</strong><br><br>' + explanation;
+  exp.className = 'explanation show';
+  document.getElementById('hintBtn').style.display = 'none';
+  const nb = document.getElementById('nextBtn');
+  nb.className = 'next-btn show';
+  nb.textContent = qNum + 1 >= TOTAL ? 'See Results 🏁' : 'Next Question →';
+}
+
+function showHint() {
+  if (hintUsed) return;
+  hintUsed = true;
+  document.getElementById('hintBox').className = 'hint-box show';
+  document.getElementById('hintBtn').disabled = true;
+  document.getElementById('hintBtn').textContent = '✅ Hint Shown';
+}
+
+function nextQuestion() {
+  qNum++;
+  if (qNum >= TOTAL) showResult();
+  else loadQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  const r = document.getElementById('result');
+  r.style.display = 'flex';
+  const pct = Math.round((numC / TOTAL) * 100);
+  document.getElementById('resultPct').textContent = pct + '%';
+  document.getElementById('cCount').textContent = numC;
+  document.getElementById('wCount').textContent = numW;
+  let emoji, msg;
+  if (pct >= 80) { emoji = '🏆'; msg = 'Excellent! NRE-ready performance! Keep it up!'; }
+  else if (pct >= 60) { emoji = '💪'; msg = 'Good effort! Review the explanations and practice more.'; }
+  else if (pct >= 40) { emoji = '📚'; msg = 'Keep going! Focus on weak areas and revise concepts.'; }
+  else { emoji = '🔄'; msg = "Don't give up! Every mistake is a learning opportunity!"; }
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultMsg').textContent = msg;
+}
+</script>
+</body>
+</html>
